@@ -1,0 +1,278 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isHexColor(val) {
+      return val is string && val.size() == 7 && val.matches('^#[0-9a-fA-F]{6}$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isVerifiedUser() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isValidGame(data) {
+      return data.keys().hasAll([
+          'deckTitle',
+          'eventTitle',
+          'footerSlogan',
+          'bannerBgHex',
+          'bannerTextHex',
+          'accentHex',
+          'topStripeStyle',
+          'columns',
+          'itemsPerLetter',
+          'rowsPerCard',
+          'hasFreeSpace',
+          'drawnNumbers',
+          'activeSpinTarget',
+          'activeSpinId',
+          'winPattern',
+          'colFilter',
+          'batchSeed',
+          'cardCount',
+          'hostUid',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'deckTitle',
+          'eventTitle',
+          'footerSlogan',
+          'bannerBgHex',
+          'bannerTextHex',
+          'accentHex',
+          'topStripeStyle',
+          'columns',
+          'itemsPerLetter',
+          'rowsPerCard',
+          'hasFreeSpace',
+          'drawnNumbers',
+          'activeSpinTarget',
+          'activeSpinId',
+          'winPattern',
+          'colFilter',
+          'batchSeed',
+          'cardCount',
+          'hostUid',
+          'updatedAt'
+        ])
+        && data.deckTitle is string
+        && data.deckTitle.size() >= 1
+        && data.deckTitle.size() <= 48
+        && data.eventTitle is string
+        && data.eventTitle.size() >= 1
+        && data.eventTitle.size() <= 100
+        && data.footerSlogan is string
+        && data.footerSlogan.size() >= 1
+        && data.footerSlogan.size() <= 100
+        && isHexColor(data.bannerBgHex)
+        && isHexColor(data.bannerTextHex)
+        && isHexColor(data.accentHex)
+        && data.topStripeStyle in ['hazard', 'solid', 'none']
+        && data.columns is list
+        && data.columns.size() >= 3
+        && data.columns.size() <= 8
+        && data.columns[0] is map
+        && data.itemsPerLetter is int
+        && data.itemsPerLetter >= 3
+        && data.itemsPerLetter <= 30
+        && data.rowsPerCard is int
+        && data.rowsPerCard >= 3
+        && data.rowsPerCard <= 8
+        && data.hasFreeSpace is bool
+        && data.drawnNumbers is list
+        && data.drawnNumbers.size() <= 240
+        && (data.drawnNumbers.size() == 0 || (data.drawnNumbers[0] is int && data.drawnNumbers[0] >= 1 && data.drawnNumbers[0] <= 240))
+        && data.activeSpinTarget is int
+        && data.activeSpinTarget >= 0
+        && data.activeSpinTarget <= 240
+        && data.activeSpinId is string
+        && data.activeSpinId.size() <= 64
+        && data.activeSpinId.matches('^[a-zA-Z0-9_\\-]*$')
+        && data.winPattern in ['line', 'four-corners', 'x-pattern', 'blackout']
+        && data.colFilter is int
+        && data.colFilter >= -1
+        && data.colFilter <= 7
+        && data.batchSeed is int
+        && data.batchSeed >= 1000
+        && data.batchSeed <= 99999
+        && data.cardCount is int
+        && data.cardCount >= 1
+        && data.cardCount <= 200
+        && data.hostUid is string
+        && data.hostUid.size() >= 1
+        && data.hostUid.size() <= 128
+        && data.hostUid == request.auth.uid
+        && data.updatedAt == request.time;
+    }
+
+    function isValidAsset(data) {
+      return data.keys().hasAll([
+          'kind',
+          'number',
+          'label',
+          'description',
+          'imageDataUrl',
+          'isPublic',
+          'updatedBy',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'kind',
+          'number',
+          'label',
+          'description',
+          'iconKey',
+          'imageDataUrl',
+          'isPublic',
+          'updatedBy',
+          'updatedAt'
+        ])
+        && data.kind in ['item', 'design']
+        && data.number is int
+        && data.number >= 0
+        && data.number <= 240
+        && data.label is string
+        && data.label.size() <= 60
+        && data.description is string
+        && data.description.size() <= 240
+        && (!('iconKey' in data) || (data.iconKey is string && data.iconKey.size() <= 48 && data.iconKey.matches('^[a-z0-9\\-]*$')))
+        && data.imageDataUrl is string
+        && data.imageDataUrl.size() <= 120000
+        && (data.imageDataUrl == '' || data.imageDataUrl.matches('^data:image/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$'))
+        && data.isPublic == true
+        && data.updatedBy is string
+        && data.updatedBy.size() >= 1
+        && data.updatedBy.size() <= 128
+        && data.updatedBy == request.auth.uid
+        && data.updatedAt == request.time;
+    }
+
+    function isValidOverride(data) {
+      return data.keys().hasAll([
+          'number',
+          'label',
+          'description',
+          'isPublic',
+          'updatedBy',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'number',
+          'label',
+          'description',
+          'isPublic',
+          'updatedBy',
+          'updatedAt'
+        ])
+        && data.number is int
+        && data.number >= 1
+        && data.number <= 75
+        && data.label is string
+        && data.label.size() >= 1
+        && data.label.size() <= 60
+        && data.description is string
+        && data.description.size() <= 240
+        && data.isPublic == true
+        && data.updatedBy is string
+        && data.updatedBy.size() >= 1
+        && data.updatedBy.size() <= 128
+        && data.updatedBy == request.auth.uid
+        && data.updatedAt == request.time;
+    }
+
+    match /games/{gameId} {
+      // Unauthenticated viewers can watch the live game document in real time; no PII stored.
+      allow get: if isValidId(gameId);
+      allow list: if false;
+
+      allow create: if isVerifiedUser()
+        && isValidId(gameId)
+        && isValidGame(incoming());
+
+      allow update: if isVerifiedUser()
+        && isValidId(gameId)
+        && isValidGame(incoming())
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly(['activeSpinTarget', 'activeSpinId', 'hostUid', 'updatedAt'])
+          || incoming().diff(existing()).affectedKeys().hasOnly(['drawnNumbers', 'activeSpinTarget', 'activeSpinId', 'hostUid', 'updatedAt'])
+          || incoming().diff(existing()).affectedKeys().hasOnly([
+            'deckTitle',
+            'eventTitle',
+            'footerSlogan',
+            'bannerBgHex',
+            'bannerTextHex',
+            'accentHex',
+            'topStripeStyle',
+            'columns',
+            'itemsPerLetter',
+            'rowsPerCard',
+            'hasFreeSpace',
+            'drawnNumbers',
+            'activeSpinTarget',
+            'activeSpinId',
+            'winPattern',
+            'colFilter',
+            'batchSeed',
+            'cardCount',
+            'hostUid',
+            'updatedAt'
+          ])
+        );
+
+      allow delete: if false;
+    }
+
+    match /bingoAssets/{assetId} {
+      allow get: if isValidId(assetId);
+      allow list: if resource.data.isPublic == true;
+
+      allow create: if isVerifiedUser()
+        && isValidId(assetId)
+        && isValidAsset(incoming());
+
+      allow update: if isVerifiedUser()
+        && isValidId(assetId)
+        && isValidAsset(incoming())
+        && incoming().kind == existing().kind
+        && incoming().number == existing().number
+        && incoming().diff(existing()).affectedKeys().hasOnly(['label', 'description', 'iconKey', 'imageDataUrl', 'updatedBy', 'updatedAt']);
+
+      allow delete: if isVerifiedUser()
+        && isValidId(assetId);
+    }
+
+    match /safetyOverrides/{itemId} {
+      allow get: if isValidId(itemId);
+      allow list: if resource.data.isPublic == true;
+
+      allow create: if isVerifiedUser()
+        && isValidId(itemId)
+        && isValidOverride(incoming());
+
+      allow update: if isVerifiedUser()
+        && isValidId(itemId)
+        && isValidOverride(incoming())
+        && incoming().number == existing().number
+        && incoming().diff(existing()).affectedKeys().hasOnly(['label', 'description', 'updatedBy', 'updatedAt']);
+
+      allow delete: if isVerifiedUser()
+        && isValidId(itemId);
+    }
+  }
+}

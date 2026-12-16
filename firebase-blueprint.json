@@ -1,0 +1,219 @@
+{
+  "entities": {
+    "BingoGame": {
+      "title": "BingoGame",
+      "description": "Live customizable Bingo game configuration and roulette state synchronized in real time between signed-in hosts and public viewers.",
+      "type": "object",
+      "properties": {
+        "deckTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 48,
+          "description": "Primary display title printed on the Bingo card banner (e.g., SAFETY BINGO)."
+        },
+        "eventTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Celebration subtitle ribbon displayed below the card title."
+        },
+        "footerSlogan": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Bottom slogan line printed at the footer of each card."
+        },
+        "bannerBgHex": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "description": "Hex color of the top card banner."
+        },
+        "bannerTextHex": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "description": "Hex color of the banner title text."
+        },
+        "accentHex": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "description": "Hex color of the subtitle ribbon and wheel bezel."
+        },
+        "topStripeStyle": {
+          "type": "string",
+          "enum": ["hazard", "solid", "none"],
+          "description": "Top decorative header stripe style on cards."
+        },
+        "columns": {
+          "type": "array",
+          "description": "Ordered list of 3 to 8 column definitions (letter, title, hex, optional itemCount 3-30)."
+        },
+        "itemsPerLetter": {
+          "type": "integer",
+          "description": "Default number of Bingo items per column letter (3-30)."
+        },
+        "rowsPerCard": {
+          "type": "integer",
+          "description": "Number of rows rendered per printed card (3-8), able to match the number of header letters."
+        },
+        "hasFreeSpace": {
+          "type": "boolean",
+          "description": "Whether the center square acts as a Free Space."
+        },
+        "drawnNumbers": {
+          "type": "array",
+          "description": "Ordered list of called Bingo numbers (1..240)."
+        },
+        "activeSpinTarget": {
+          "type": "integer",
+          "description": "Target item number currently spinning on the roulette wheel, or 0 when idle (0..240)."
+        },
+        "activeSpinId": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]*$",
+          "description": "Unique identifier for the active roulette spin animation."
+        },
+        "winPattern": {
+          "type": "string",
+          "enum": ["line", "four-corners", "x-pattern", "blackout"],
+          "description": "Active Bingo winning pattern rule."
+        },
+        "colFilter": {
+          "type": "integer",
+          "description": "Active wheel column filter (-1 for all columns, or 0..7)."
+        },
+        "batchSeed": {
+          "type": "integer",
+          "description": "Deterministic seed used for generating randomized card batches."
+        },
+        "cardCount": {
+          "type": "integer",
+          "description": "Configured number of cards in the print batch (1-200)."
+        },
+        "hostUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "Firebase UID of the authenticated host who last updated the session."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest update."
+        }
+      },
+      "required": [
+        "deckTitle",
+        "eventTitle",
+        "footerSlogan",
+        "bannerBgHex",
+        "bannerTextHex",
+        "accentHex",
+        "topStripeStyle",
+        "columns",
+        "itemsPerLetter",
+        "rowsPerCard",
+        "hasFreeSpace",
+        "drawnNumbers",
+        "activeSpinTarget",
+        "activeSpinId",
+        "winPattern",
+        "colFilter",
+        "batchSeed",
+        "cardCount",
+        "hostUid",
+        "updatedAt"
+      ]
+    },
+    "BingoAsset": {
+      "title": "BingoAsset",
+      "description": "Custom uploaded card design artwork or per-item label, clue, template icon key, and image customization.",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": ["item", "design"],
+          "description": "Whether this document stores a card design asset or a Bingo item override."
+        },
+        "number": {
+          "type": "integer",
+          "description": "Bingo item number (1..240), or 0 for card design assets."
+        },
+        "label": {
+          "type": "string",
+          "maxLength": 60,
+          "description": "Custom display label."
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 240,
+          "description": "Custom read-aloud clue or design note."
+        },
+        "iconKey": {
+          "type": "string",
+          "maxLength": 48,
+          "pattern": "^[a-z0-9\\-]*$",
+          "description": "Optional built-in safety icon template key assigned to this item."
+        },
+        "imageDataUrl": {
+          "type": "string",
+          "maxLength": 120000,
+          "description": "Compressed raster data URL (PNG/JPEG/WebP/GIF) for custom artwork."
+        },
+        "isPublic": {
+          "type": "boolean",
+          "description": "Marks the asset readable by public live viewers."
+        },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "Firebase UID of the authenticated host who updated this asset."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the asset update."
+        }
+      },
+      "required": [
+        "kind",
+        "number",
+        "label",
+        "description",
+        "imageDataUrl",
+        "isPublic",
+        "updatedBy",
+        "updatedAt"
+      ]
+    },
+    "SafetyOverride": {
+      "title": "SafetyOverride",
+      "description": "Legacy safety item override collection retained for backward security coverage.",
+      "type": "object",
+      "properties": {
+        "number": { "type": "integer" },
+        "label": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "description": { "type": "string", "maxLength": 240 },
+        "isPublic": { "type": "boolean" },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["number", "label", "description", "isPublic", "updatedBy", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/games/{gameId}": {
+      "schema": { "$ref": "#/entities/BingoGame" },
+      "description": "Live Bingo game state document (publicly readable for real-time viewing, writable only by verified signed-in users)."
+    },
+    "/bingoAssets/{assetId}": {
+      "schema": { "$ref": "#/entities/BingoAsset" },
+      "description": "Custom uploaded card design assets and per-item custom labels, clues, template icons, and images."
+    },
+    "/safetyOverrides/{itemId}": {
+      "schema": { "$ref": "#/entities/SafetyOverride" },
+      "description": "Legacy collection kept secured."
+    }
+  }
+}

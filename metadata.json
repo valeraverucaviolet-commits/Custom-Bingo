@@ -1,0 +1,8 @@
+{
+  "name": "Safety Bingo Studio",
+  "description": "Safety Bingo card generator, 75-item PPE and safety signage database, printable celebration cards, and interactive roulette caller.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

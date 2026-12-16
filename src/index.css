@@ -1,0 +1,82 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-display: 'Barlow Condensed', system-ui, sans-serif;
+    --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: #f4f6f9;
+    color: #0f172a;
+  }
+
+  .font-display {
+    font-family: var(--font-display);
+  }
+
+  .font-mono-num {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.hazard-stripes {
+  background-image: repeating-linear-gradient(
+    -55deg,
+    #facc15 0px,
+    #facc15 12px,
+    #1e293b 12px,
+    #1e293b 22px
+  );
+}
+
+.hazard-stripes-sm {
+  background-image: repeating-linear-gradient(
+    -55deg,
+    #facc15 0px,
+    #facc15 7px,
+    #1e293b 7px,
+    #1e293b 13px
+  );
+}
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 7mm;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only {
+    display: block !important;
+  }
+
+  .print-sheet {
+    width: 196mm;
+    height: 282mm;
+    overflow: hidden;
+    break-after: page;
+    page-break-after: always;
+    box-sizing: border-box;
+  }
+
+  .print-sheet:last-child {
+    break-after: auto;
+    page-break-after: auto;
+  }
+}
